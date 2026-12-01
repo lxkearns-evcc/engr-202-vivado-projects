@@ -2,43 +2,34 @@
 // when off (0) makes only 0-9 display, everything beyond 9 turns off display (nothing) 
 // when on (1) makes 0-9 and A-F display
 
-module main(
+module seven_seg(
     input [2:0] led_val,
     output [3:0] seg_an,
     output reg [6:0] seg_cat
         );
-assign seg_an[3:0] = 4'b0000;
-function [6:0] cathodeSeq (input [2:0] led_val);
-    case (sw)
-        3'b000 : cathodeSeq = 7'b1000000; // 0
-        3'b001 : cathodeSeq = 7'b1111001; // 1
-        3'b010 : cathodeSeq = 7'b0100100; // 2
-        3'b011 : cathodeSeq = 7'b0110000; // 3 
-        3'b100 : cathodeSeq = 7'b0011001; // 4 
-        3'b101 : cathodeSeq = 7'b0010010; // 5
-        3'b110 : cathodeSeq = 7'b0000011; // 6
-        //4'b0111 : cathodeSeq = 7'b1111000; // 7
-        //4'b1000 : cathodeSeq = 7'b0000000; // 8
-        //4'b1001 : cathodeSeq = 7'b0011000; // 9
-        //4'b1010 & master : cathodeSeq = 7'b0001000; // A
-        //4'b1011 & master : cathodeSeq = 7'b0000011; // b 
-        //4'b1100 & master : cathodeSeq = 7'b1000110; // C 
-        //4'b1101 & master : cathodeSeq = 7'b0100001; // d 
-        //4'b1110 & master : cathodeSeq = 7'b0000110; // E 
-        //4'b1111 & master : cathodeSeq = 7'b0001001; // F
-        default : cathodeSeq = 7'b1111111; 
-    endcase
-endfunction
+assign seg_an[3:0] = 4'b1110;
 always @(*) begin
-   seg_cat[6:0] = cathodeSeq(led_val[2:0]); 
+   case (led_val)
+        3'b000 : seg_cat = 7'b1000000; // 0
+        3'b001 : seg_cat = 7'b1111001; // 1
+        3'b010 : seg_cat = 7'b0100100; // 2
+        3'b011 : seg_cat = 7'b0110000; // 3 
+        3'b100 : seg_cat = 7'b0011001; // 4 
+        3'b101 : seg_cat = 7'b0010010; // 5
+        3'b110 : seg_cat = 7'b0000011; // 6
+       
+        default : seg_cat = 7'b1111111; 
+    endcase
 
 end
-
+endmodule
  
 
 module main(
         input clk, rst,
-        output [2:0] led
+        output [2:0] led,
+        output wire [6:0] seg_cat,
+        output wire [3:0] seg_an
         );
      
 localparam constantNumber = 100000000;
@@ -67,7 +58,7 @@ end
 reg [2:0] Q;
 always @ (posedge(clk_div), posedge(rst))	// When will Always Block Be Triggered
 begin
-    if (rst) //fill in the blank here
+    if (rst || (Q % 3'b110) == 0) //fill in the blank here
         // How Output reacts when Reset Is Asserted
         Q <= 3'b000; 
     else
@@ -75,5 +66,6 @@ begin
         Q <= Q + 'b1; // ment the counter
 end
 assign led = Q;
+seven_seg sv(led, seg_cat, seg_an);
 
 endmodule
