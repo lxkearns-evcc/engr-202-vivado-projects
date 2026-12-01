@@ -1,9 +1,10 @@
 module main(
-        input clk,[0:0] rst,
-        output [8:0] leds
+        input clk, rst,
+        output [7:0] led
         );
      
 localparam constantNumber = 50000000;
+// switch to 10000000 for the .1 s interval
 
 reg [31:0] count;
 
@@ -26,15 +27,15 @@ begin
     else
         clk_div <= clk_div; // else keep counting
 end
-reg Q;
+reg [7:0] Q;
 always @ (posedge(clk_div), posedge(rst))	// When will Always Block Be Triggered
 begin
     if (rst) //fill in the blank here
         // How Output reacts when Reset Is Asserted
-        Q = 8'b00000000; 
+        Q <= 8'b00000000; 
     else
         // How Output reacts when Rising Edge of Clock Arrives?
-        Q = Q + 'b1; // ment the counter
+        Q <= Q + 'b1; // ment the counter
 end
-assign leds = Q;
+assign led = Q;
 endmodule
