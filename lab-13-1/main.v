@@ -32,7 +32,7 @@ module main(
         output wire [3:0] seg_an
         );
      
-localparam constantNumber = 100000000;
+localparam constantNumber = 50000000;
 
 reg [31:0] count;
 
@@ -58,14 +58,16 @@ end
 reg [2:0] Q;
 always @ (posedge(clk_div), posedge(rst))	// When will Always Block Be Triggered
 begin
-    if (rst || (Q % 3'b110) == 0) //fill in the blank here
+    if (rst ) //fill in the blank here
         // How Output reacts when Reset Is Asserted
         Q <= 3'b000; 
+    else if (Q == 3'b101')
+        q <= 3'b000;
     else
         // How Output reacts when Rising Edge of Clock Arrives?
         Q <= Q + 'b1; // ment the counter
 end
 assign led = Q;
-seven_seg sv(led, seg_cat, seg_an);
+seven_seg sv(led, seg_an, seg_cat);
 
 endmodule
